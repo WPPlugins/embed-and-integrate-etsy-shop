@@ -3,7 +3,7 @@ Contributors: etsy360
 Tags: etsy, embed, integrate, shop
 Requires at least: 6.0.0
 Tested up to: 6.9.0
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,9 @@ Anyone with an Etsy shop and a website.
 We offer both a free limited version and a paid premium version.  The 
 
 == Changelog ==
+
+= 1.0.7 =
+* Reverted link to embed code.
 
 = 1.0.6 =
 * Updated and tested to latest version of wordpress.
