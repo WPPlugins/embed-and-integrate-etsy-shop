@@ -100,7 +100,7 @@ class Embed_Integrate_Etsy_Shop_Public
         wp_print_script_tag(
             [
                 'data-token' => sanitize_text_field($token),
-                'src'        => esc_url('https://embed360.io/widgets/js/embed360.js'),
+                'src'        => esc_url('https://app.embed360.co/widgets/js/embed360.js'),
             ]
         );
     }

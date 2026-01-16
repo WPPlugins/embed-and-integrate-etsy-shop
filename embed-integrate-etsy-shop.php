@@ -10,7 +10,7 @@
  * Plugin Name:       Embed and Integrate Etsy Shop
  * Plugin URI:        https://embed360.co
  * Description:       The Embed and Integrate Etsy Shop plugin allows you to embed your Etsy shop listings on your website AND allows your visitors to get more details about any item.
- * Version:           1.0.7
+ * Version:           1.0.8
  * Author:            Embed360
  * Author URI:        https://embed360.co
  * License:           GPL-2.0+
@@ -29,7 +29,7 @@ if (! defined('WPINC')) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('EMBED_INTEGRATE_ETSY_SHOP_VERSION', '1.0.7');
+define('EMBED_INTEGRATE_ETSY_SHOP_VERSION', '1.0.8');
 
 /**
  * The code that runs during plugin activation.
