@@ -51,6 +51,9 @@
                                 Thank you so much for installing and welcome to the installation of Etsy Embed by
                                 Embed360!
                             </div>
+                            <div class="ee-lg-bannerWrap">
+                                <?php require plugin_dir_path(__FILE__) . 'embed-integrate-etsy-shop-listings-genie-banner.php'; ?>
+                            </div>
                         </div>
 
 

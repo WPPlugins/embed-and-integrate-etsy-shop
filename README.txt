@@ -1,9 +1,9 @@
 === Embed and Integrate Etsy Shop ===
 Contributors: etsy360
 Tags: etsy, embed, integrate, shop
-Requires at least: 6.0.0
-Tested up to: 6.9.0
-Stable tag: 1.0.8
+Requires at least: 6.0
+Tested up to: 6.9
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,11 @@ Anyone with an Etsy shop and a website.
 We offer both a free limited version and a paid premium version.  The 
 
 == Changelog ==
+
+= 1.0.9 =
+* Added a Listings Genie promo banner on the welcome screen (HTML and CSS).
+* Show the same Listings Genie promo as a dismissible admin notice on other wp-admin screens.
+* Updated WordPress compatibility metadata (tested up to 6.9).
 
 = 1.0.8 =
 * Updated link to supporting code.

@@ -67,6 +67,60 @@ class Embed_Integrate_Etsy_Shop_Admin
     public function enqueue_scripts()
     {
         wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/embed-integrate-etsy-shop-admin.js', ['jquery'], $this->version, false);
+        wp_localize_script(
+            $this->plugin_name,
+            'ee_embed_admin',
+            [
+                'ajaxurl'                   => admin_url('admin-ajax.php'),
+                'listingsGenieDismissNonce' => wp_create_nonce('ee_dismiss_listings_genie'),
+            ]
+        );
+    }
+
+    /**
+     * Listings Genie promo on other wp-admin screens (hidden on the plugin page and when dismissed).
+     *
+     * @since 1.0.9
+     */
+    public function maybe_listings_genie_admin_notice()
+    {
+        if (! current_user_can('manage_options')) {
+            return;
+        }
+
+        if (get_user_meta(get_current_user_id(), 'ee_dismiss_listings_genie_notice', true)) {
+            return;
+        }
+
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'etsy_embed') {
+            return;
+        }
+
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        if ($screen && $screen->id === 'toplevel_page_etsy_embed') {
+            return;
+        }
+
+        echo '<div class="notice ee-listings-genie-admin-notice-wrap is-dismissible" role="region" aria-label="' . esc_attr__('Listings Genie', 'embed-integrate-etsy-shop') . '">';
+        require plugin_dir_path(__FILE__) . 'partials/embed-integrate-etsy-shop-listings-genie-banner.php';
+        echo '</div>';
+    }
+
+    /**
+     * Persist dismissal of the Listings Genie admin notice.
+     *
+     * @since 1.0.9
+     */
+    public function dismiss_listings_genie_notice_callback()
+    {
+        check_ajax_referer('ee_dismiss_listings_genie', 'nonce');
+
+        if (! current_user_can('manage_options')) {
+            wp_send_json_error(null, 403);
+        }
+
+        update_user_meta(get_current_user_id(), 'ee_dismiss_listings_genie_notice', '1');
+        wp_send_json_success();
     }
 
     /**
