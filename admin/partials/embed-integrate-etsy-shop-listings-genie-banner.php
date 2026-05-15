@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Shared Listings Genie promo banner markup (welcome screen + admin notice).
+ * Shared admin promo banner (welcome screen + admin notice) — links to What's New.
  *
  * @package Embed_Integrate_Etsy_Shop
  */
@@ -9,10 +9,17 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-$ee_lg_logo_url = plugin_dir_url(dirname(__DIR__) . '/class-embed-integrate-etsy-shop-admin.php') . 'imgs/logo-white.png';
+if (! function_exists('ee_get_promo_banner_content') || ! function_exists('ee_get_promo_banner_url')) {
+    return;
+}
+
+$ee_banner         = ee_get_promo_banner_content();
+$ee_lg_logo_url    = plugin_dir_url(dirname(__DIR__) . '/class-embed-integrate-etsy-shop-admin.php') . 'imgs/logo-white.png';
+$ee_lg_banner_url  = ee_get_promo_banner_url();
+$ee_lg_badge_class = $ee_banner['badge_class'];
 
 ?>
-<a href="https://app.embed360.co/listings-genie/optimize" class="ee-lg-banner" target="_blank" rel="noopener noreferrer">
+<a href="<?php echo esc_url($ee_lg_banner_url); ?>" class="ee-lg-banner">
     <span class="ee-lg-banner__brand">
         <img
             src="<?php echo esc_url($ee_lg_logo_url); ?>"
@@ -25,12 +32,12 @@ $ee_lg_logo_url = plugin_dir_url(dirname(__DIR__) . '/class-embed-integrate-etsy
     </span>
     <span class="ee-lg-banner__body">
         <span class="ee-lg-banner__badges">
-            <span class="ee-lg-banner__badge ee-lg-banner__badge--new">New feature</span>
+            <span class="ee-lg-banner__badge <?php echo esc_attr($ee_lg_badge_class); ?>"><?php echo esc_html($ee_banner['badge']); ?></span>
         </span>
-        <span class="ee-lg-banner__title">Try Listings Genie FREE — optimize titles, tags, and descriptions in minutes.</span>
-        <span class="ee-lg-banner__subtitle">Easy to use, just pick a listing, and let Listings Genie do the rest.</span>
+        <span class="ee-lg-banner__title"><?php echo esc_html($ee_banner['title']); ?></span>
+        <span class="ee-lg-banner__subtitle"><?php echo esc_html($ee_banner['description']); ?></span>
     </span>
     <span class="ee-lg-banner__cta">
-        <span class="ee-lg-banner__btn">Try Listings Genie →</span>
+        <span class="ee-lg-banner__btn"><?php echo esc_html($ee_banner['cta']); ?> &rarr;</span>
     </span>
 </a>

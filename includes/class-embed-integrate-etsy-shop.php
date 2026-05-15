@@ -153,6 +153,7 @@ class Embed_Integrate_Etsy_Shop
 
         $this->loader->add_action('admin_notices', $plugin_admin, 'maybe_listings_genie_admin_notice');
         $this->loader->add_action('wp_ajax_ee_dismiss_listings_genie_notice', $plugin_admin, 'dismiss_listings_genie_notice_callback');
+        $this->loader->add_action('wp_ajax_ee_dismiss_whats_new_modal', $plugin_admin, 'dismiss_whats_new_modal_callback');
 
         // load ajax dependence
         $this->loader->add_action('wp_head', $plugin_admin, 'ee_ajax');
