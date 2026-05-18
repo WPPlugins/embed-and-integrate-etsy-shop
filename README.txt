@@ -3,21 +3,28 @@ Contributors: etsy360
 Tags: etsy, embed, ecommerce, shop, listings
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Embed your Etsy shop on WordPress with beautiful listings, product detail pages, and powerful Embed360 tools to grow sales.
+Bring your Etsy shop to WordPress with Etsy Embed listings and pages, plus Listings Genie AI tools — all through your free Embed360 account.
 
 == Description ==
 
-**Etsy Embed** (by [Embed360](https://embed360.co)) helps Etsy sellers bring their shop to WordPress without rebuilding their catalog from scratch. Visitors browse your listings on your site, explore rich product detail pages, and check out on Etsy when they are ready to buy — so you keep your brand experience while Etsy handles payments and fulfillment.
+**Etsy Embed** (by [Embed360](https://embed360.co)) helps Etsy sellers showcase their shop on WordPress without rebuilding inventory from scratch. Shoppers browse listings and product detail pages on your site, then complete checkout on Etsy — you keep your brand experience while Etsy handles payments and fulfillment.
 
-Getting started takes minutes: install the plugin, create a free [Embed360](https://embed360.co) account, connect your Etsy shop, and paste your embed token on the **Etsy Embed** settings page. Step-by-step guides and video walkthroughs are included.
+This plugin connects WordPress to your [Embed360](https://embed360.co) account, where two product lines work together:
 
-**Free plan:** embed up to 10 listings at no cost — a great way to test the experience before upgrading.
+* **Etsy Embed** — Synced shop listings, rich item pages, and Pro widgets (featured listings and shop reviews carousels).
+* **Listings Genie** — Nova-powered **Create** and **Optimize** tools to draft and improve Etsy listings faster (available in your Embed360 dashboard).
+
+Getting started takes minutes: install the plugin, create a free [Embed360](https://app.embed360.co/) account, connect your Etsy shop, and paste your embed token on the **Etsy Embed** settings page. Step-by-step guides and video walkthroughs are included.
+
+**Free plan:** embed up to 10 listings at no cost — ideal for trying Etsy Embed before upgrading for more listings and Pro carousels.
 
 [See the live demo](https://embed360.co/embed-listings-demo/)
+
+= Etsy Embed — showcase your shop on WordPress =
 
 = Shop listings on your WordPress site =
 
@@ -39,12 +46,22 @@ Showcase your best products in a swipeable carousel that stays synced with your 
 
 Turn social proof into more sales by featuring Etsy reviews on your site with flexible carousel or grid layouts and easy display controls.
 
-= Listings Genie — powered by Nova (Embed360) =
+= Listings Genie — create and optimize listings with Nova =
 
-Grow faster with AI-assisted listing tools available through your Embed360 account:
+Available in your Embed360 account (open from the plugin welcome screen or at [app.embed360.co](https://app.embed360.co/)):
 
-* **Create (Beta)** — Turn ideas into polished Etsy drafts in minutes. Start from a simple prompt, refine with smart guidance, and publish to Etsy Drafts with confidence.
+* **Create (Beta)** — Turn ideas into polished Etsy drafts in minutes. Start from a simple prompt, refine with Nova, and publish to Etsy Drafts with confidence.
 * **Optimize (Beta)** — Sharpen titles, tags, and descriptions so the right shoppers find your listings while keeping your brand voice.
+
+Listings Genie runs in Embed360; this plugin links your WordPress site to the same account so Etsy Embed and listing tools stay in one place.
+
+= Plans at a glance =
+
+* **Free** — Up to 10 embedded listings, full item detail pages, and checkout on Etsy.
+* **Pro (Etsy Embed)** — More listings plus featured listings and shop reviews carousels for your WordPress site.
+* **Listings Genie** — Create and Optimize tools (Beta) via paid Embed360 plans; manage listings from your Embed360 dashboard.
+
+See [Embed360 pricing](https://embed360.co) for current plan details.
 
 = What's New in the plugin =
 
@@ -85,6 +102,9 @@ No. Purchases are completed on Etsy. The plugin is designed to showcase your pro
 Visit [Embed360 Help Center](https://embed360.helpscoutdocs.com/) or the installation article for [WordPress](https://embed360.helpscoutdocs.com/article/51-wordpress).
 
 == Changelog ==
+
+= 1.1.1 =
+* Refined WordPress.org readme to better describe Etsy Embed, Listings Genie, and Embed360 plan options.
 
 = 1.1.0 =
 * Organized the What's New tab by feature category (Etsy Embed and Listings Genie) with ship dates on each card.
