@@ -43,7 +43,9 @@ $ee_modal_sections = ee_get_whats_new_modal_sections();
                 $ee_link_url = ! empty($ee_section['link_route'])
                     ? ee_whats_new_route_url($ee_section['link_route'])
                     : null;
-                $ee_badge_class = 'ee-whats-new-card__badge ee-whats-new-card__badge--beta';
+                $ee_badge_class = function_exists('ee_whats_new_card_badge_class')
+                    ? ee_whats_new_card_badge_class($ee_section)
+                    : 'ee-whats-new-card__badge ee-whats-new-card__badge--beta';
                 ?>
                 <article class="ee-whats-new-modal__item">
                     <span class="<?php echo esc_attr($ee_badge_class); ?>"><?php echo esc_html($ee_section['badge']); ?></span>

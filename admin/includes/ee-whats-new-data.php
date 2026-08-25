@@ -16,7 +16,7 @@ if (! defined('ABSPATH')) {
 
 /** Bump when modal highlights change — returning users see the modal again once. */
 if (! defined('EE_DASHBOARD_WHATS_NEW_RELEASE_ID')) {
-    define('EE_DASHBOARD_WHATS_NEW_RELEASE_ID', '2026.05.dashboard-whats-new-v7');
+    define('EE_DASHBOARD_WHATS_NEW_RELEASE_ID', '2026.08.dashboard-whats-new-v9');
 }
 
 /** @var string Etsy Embed product line. */
@@ -84,22 +84,41 @@ function ee_get_whats_new_category_order()
 endif;
 
 /**
- * Admin promo banner copy — generic CTA to the What's New tab.
+ * Admin promo banner copy — CTA to the What's New tab.
  *
- * @return array{title: string, badge: string, description: string, cta: string, badge_class: string}
+ * @return array{
+ *     title: string,
+ *     badge: string,
+ *     description: string,
+ *     cta: string,
+ *     badge_class: string,
+ *     highlights: array<int, array{label: string, detail: string, modifier: string}>
+ * }
  */
 if (! function_exists('ee_get_promo_banner_content')) :
 function ee_get_promo_banner_content()
 {
     return [
-        'title'       => __('Your Etsy Embed just got better', 'embed-integrate-etsy-shop'),
+        'title'       => __('Richer listing galleries are live', 'embed-integrate-etsy-shop'),
         'badge'       => __('New', 'embed-integrate-etsy-shop'),
         'description' => __(
-            'Fresh tools to create listings, boost visibility, and showcase your shop on WordPress. See what\'s new and start growing faster.',
+            'Buyers can browse every listing photo on item details, and Pro plans get listing videos with hover previews in the shop grid. Re-sync your shop to pull in the latest media.',
             'embed-integrate-etsy-shop'
         ),
         'cta'         => __("See what's new", 'embed-integrate-etsy-shop'),
         'badge_class' => 'ee-lg-banner__badge--new',
+        'highlights'  => [
+            [
+                'label'    => __('Listing image gallery', 'embed-integrate-etsy-shop'),
+                'detail'   => __('Every photo on item details', 'embed-integrate-etsy-shop'),
+                'modifier' => 'ee-lg-banner__highlight--gallery',
+            ],
+            [
+                'label'    => __('Listing videos', 'embed-integrate-etsy-shop'),
+                'detail'   => __('Pro · play in gallery & grid', 'embed-integrate-etsy-shop'),
+                'modifier' => 'ee-lg-banner__highlight--video',
+            ],
+        ],
     ];
 }
 endif;
@@ -126,13 +145,22 @@ function ee_get_whats_new_modal_sections()
 {
     return [
         [
-            'title'       => __('Listings Genie - Create', 'embed-integrate-etsy-shop'),
-            'badge'       => __('Beta', 'embed-integrate-etsy-shop'),
+            'title'       => __('Listing image gallery', 'embed-integrate-etsy-shop'),
+            'badge'       => __('Etsy Embed', 'embed-integrate-etsy-shop'),
             'description' => __(
-                'Launch polished new Etsy listings in minutes with Nova. Create from a simple prompt, refine with smart guidance, choose quantity, and publish straight to Etsy Drafts.',
+                'Item details now show the full listing photo set, and listing cards in the shop grid use those same images so the catalog looks consistent from browse to click-through.',
                 'embed-integrate-etsy-shop'
             ),
-            'link_route'  => 'listings-genie.create',
+            'link_route'  => 'embed.etsy.embed-code',
+        ],
+        [
+            'title'       => __('Listing Videos', 'embed-integrate-etsy-shop'),
+            'badge'       => __('Etsy Embed · Pro', 'embed-integrate-etsy-shop'),
+            'description' => __(
+                'When a listing includes Etsy video, shoppers can watch it in the item details gallery and get a muted preview on hover in the listings grid.',
+                'embed-integrate-etsy-shop'
+            ),
+            'link_route'  => 'embed.etsy.embed-code',
         ],
     ];
 }
@@ -152,20 +180,7 @@ function ee_get_whats_coming()
             'A preview of what we\'re building next — organized by product so you can see what\'s ahead for your shop and your listings.',
             'embed-integrate-etsy-shop'
         ),
-        'categories' => [
-            EE_WHATS_NEW_CAT_EMBED => [
-                [
-                    'title'       => __('Listing videos in your item carousel', 'embed-integrate-etsy-shop'),
-                    'badge'       => __('Coming soon', 'embed-integrate-etsy-shop'),
-                    'description' => __(
-                        'Etsy Embed will support videos in the item details image carousel. When a listing includes video on Etsy, we\'ll pull it from your listing and add it alongside product images—giving shoppers a richer product view without any extra setup on your end.',
-                        'embed-integrate-etsy-shop'
-                    ),
-                    'badge_class' => 'ee-whats-new-card__badge--coming',
-                ],
-            ],
-            EE_WHATS_NEW_CAT_GENIE => [],
-        ],
+        'categories' => [],
     ];
 }
 endif;
@@ -187,8 +202,28 @@ function ee_get_whats_new_shipped()
         'categories' => [
             EE_WHATS_NEW_CAT_EMBED => [
                 [
-                    'title'       => __('Featured listings carousel', 'embed-integrate-etsy-shop'),
+                    'title'       => __('Listing image gallery', 'embed-integrate-etsy-shop'),
+                    'badge'       => __('Etsy Embed', 'embed-integrate-etsy-shop'),
+                    'description' => __(
+                        'Buyers can browse every listing photo on the item details page instead of a single primary image. The shop grid uses the same listing images so cards and details stay in sync.',
+                        'embed-integrate-etsy-shop'
+                    ),
+                    'link_route'  => 'embed.etsy.embed-code',
+                    'period'      => __('August 2026', 'embed-integrate-etsy-shop'),
+                ],
+                [
+                    'title'       => __('Listing Videos', 'embed-integrate-etsy-shop'),
                     'badge'       => __('Etsy Embed · Pro', 'embed-integrate-etsy-shop'),
+                    'description' => __(
+                        'Etsy listing videos play in the item details gallery, and cards in the listings grid show a play badge with a muted hover preview — so shoppers see products in motion before they click through.',
+                        'embed-integrate-etsy-shop'
+                    ),
+                    'link_route'  => 'embed.etsy.embed-code',
+                    'period'      => __('August 2026', 'embed-integrate-etsy-shop'),
+                ],
+                [
+                    'title'       => __('Featured listings carousel', 'embed-integrate-etsy-shop'),
+                    'badge'       => __('Etsy Embed · Starter', 'embed-integrate-etsy-shop'),
                     'description' => __(
                         'Showcase your top Etsy products in a sleek, swipeable carousel that stays in sync with your shop and keeps shoppers browsing longer.',
                         'embed-integrate-etsy-shop'
@@ -198,7 +233,7 @@ function ee_get_whats_new_shipped()
                 ],
                 [
                     'title'       => __('Shop reviews carousel', 'embed-integrate-etsy-shop'),
-                    'badge'       => __('Etsy Embed · Pro', 'embed-integrate-etsy-shop'),
+                    'badge'       => __('Etsy Embed · Starter', 'embed-integrate-etsy-shop'),
                     'description' => __(
                         'Turn social proof into more sales by featuring Etsy reviews on your site with flexible carousel or grid layouts and easy display controls.',
                         'embed-integrate-etsy-shop'
@@ -262,6 +297,8 @@ function ee_whats_new_card_badge_class($section)
 
     if (stripos($section['badge'], 'Pro') !== false) {
         $badge_class .= ' ee-whats-new-card__badge--pro';
+    } elseif (stripos($section['badge'], 'Starter') !== false) {
+        $badge_class .= ' ee-whats-new-card__badge--starter';
     } elseif (stripos($section['badge'], 'Beta') !== false) {
         $badge_class .= ' ee-whats-new-card__badge--beta';
     } elseif (stripos($section['badge'], 'Coming') !== false) {

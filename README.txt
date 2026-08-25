@@ -3,7 +3,7 @@ Contributors: etsy360
 Tags: etsy, embed, ecommerce, shop, listings
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,12 +15,12 @@ Bring your Etsy shop to WordPress with Etsy Embed listings and pages, plus Listi
 
 This plugin connects WordPress to your [Embed360](https://embed360.co) account, where two product lines work together:
 
-* **Etsy Embed** — Synced shop listings, rich item pages, and Pro widgets (featured listings and shop reviews carousels).
+* **Etsy Embed** — Synced shop listings, rich item pages, Starter embed widgets (featured listings and shop reviews carousels), and Pro **Listing Videos**.
 * **Listings Genie** — Nova-powered **Create** and **Optimize** tools to draft and improve Etsy listings faster (available in your Embed360 dashboard).
 
 Getting started takes minutes: install the plugin, create a free [Embed360](https://app.embed360.co/) account, connect your Etsy shop, and paste your embed token on the **Etsy Embed** settings page. Step-by-step guides and video walkthroughs are included.
 
-**Free plan:** embed up to 10 listings at no cost — ideal for trying Etsy Embed before upgrading for more listings and Pro carousels.
+**Free plan:** embed up to 10 listings at no cost — ideal for trying Etsy Embed before upgrading for more listings, carousels, and listing videos.
 
 [See the live demo](https://embed360.co/embed-listings-demo/)
 
@@ -38,13 +38,17 @@ Give visitors a true product-page experience on your site: images, variations, q
 
 When a shopper is ready to purchase, they are sent to Etsy to complete checkout in the familiar, trusted flow you and your customers already rely on.
 
-= Featured listings carousel (Pro) =
+= Featured listings carousel (Starter) =
 
-Showcase your best products in a swipeable carousel that stays synced with your shop and keeps visitors browsing longer. Perfect for highlighting seasonal items, bestsellers, or new arrivals.
+Showcase your best products in a swipeable carousel that stays synced with your shop and keeps visitors browsing longer. Perfect for highlighting seasonal items, bestsellers, or new arrivals. Available on Embed360 **Starter** plans and above.
 
-= Shop reviews carousel (Pro) =
+= Shop reviews carousel (Starter) =
 
-Turn social proof into more sales by featuring Etsy reviews on your site with flexible carousel or grid layouts and easy display controls.
+Turn social proof into more sales by featuring Etsy reviews on your site with flexible carousel or grid layouts and easy display controls. Available on Embed360 **Starter** plans and above.
+
+= Listing Videos (Pro) =
+
+When a listing includes Etsy video, shoppers can watch it in the item details gallery and get a muted preview on hover in the listings grid — so products come to life on your WordPress site without any extra setup. Listing Videos sync automatically from Etsy and are available on Embed360 **Pro** plans and above.
 
 = Listings Genie — create and optimize listings with Nova =
 
@@ -58,7 +62,8 @@ Listings Genie runs in Embed360; this plugin links your WordPress site to the sa
 = Plans at a glance =
 
 * **Free** — Up to 10 embedded listings, full item detail pages, and checkout on Etsy.
-* **Pro (Etsy Embed)** — More listings plus featured listings and shop reviews carousels for your WordPress site.
+* **Starter (Etsy Embed)** — More listings plus featured listings and shop reviews carousels for your WordPress site.
+* **Pro (Etsy Embed)** — Everything in Starter, plus **Listing Videos** in the item details gallery and muted hover previews on listings grid cards.
 * **Listings Genie** — Create and Optimize tools (Beta) via paid Embed360 plans; manage listings from your Embed360 dashboard.
 
 See [Embed360 pricing](https://embed360.co) for current plan details.
@@ -66,8 +71,6 @@ See [Embed360 pricing](https://embed360.co) for current plan details.
 = What's New in the plugin =
 
 The **Etsy Embed** admin screen includes a **What's New** tab with **What's Coming** previews and **Recently shipped** updates — organized by **Etsy Embed** and **Listings Genie** so you can see what's next for your shop vs your listings. New highlights are also surfaced on the Welcome screen when we ship meaningful updates.
-
-**Coming soon:** listing videos in the item details image carousel — Etsy listing videos pulled automatically into your product gallery on WordPress.
 
 == Installation ==
 
@@ -87,11 +90,11 @@ Any Etsy seller who wants their shop on WordPress — whether you run a blog, po
 
 = Is there a free version? =
 
-Yes. You can embed up to 10 listings for free. Additional listings, carousels, reviews, and Listings Genie tools are available through paid Embed360 plans.
+Yes. You can embed up to 10 listings for free. Featured listings and shop reviews carousels are available on Starter plans; Listing Videos on Pro plans. Listings Genie tools are available through paid Embed360 plans.
 
 = Do I need an Embed360 account? =
 
-Yes. An Embed360 account connects the plugin to your Etsy shop, serves your embed code, and unlocks features like Listings Genie and Pro embed widgets.
+Yes. An Embed360 account connects the plugin to your Etsy shop, serves your embed code, and unlocks features like Starter carousels, Pro listing videos, and Listings Genie tools.
 
 = Does checkout happen on my WordPress site? =
 
@@ -102,6 +105,19 @@ No. Purchases are completed on Etsy. The plugin is designed to showcase your pro
 Visit [Embed360 Help Center](https://embed360.helpscoutdocs.com/) or the installation article for [WordPress](https://embed360.helpscoutdocs.com/article/51-wordpress).
 
 == Changelog ==
+
+= 1.2.0 =
+* Added a Plans tab with the live Embed360 pricing embed.
+* Updated admin banner and What's New content for listing image gallery and Listing Videos.
+* Corrected plan tiers: carousels on Starter, Listing Videos on Pro.
+* Added plans loading indicator, prefetching, and fade-in reveal to prevent unstyled content flash.
+* Fixed admin notice banner text contrast on non-plugin wp-admin screens.
+* Fixed Plans tab navigation and hash routing.
+
+= 1.1.2 =
+* Updated plan tiers: featured listings and shop reviews carousels are on Starter; Listing Videos is a new Pro feature.
+* Moved Listing Videos from What's Coming to Recently shipped in the admin What's New tab.
+* Aligned WordPress.org readme and plugin copy with Embed360 billing.
 
 = 1.1.1 =
 * Refined WordPress.org readme to better describe Etsy Embed, Listings Genie, and Embed360 plan options.

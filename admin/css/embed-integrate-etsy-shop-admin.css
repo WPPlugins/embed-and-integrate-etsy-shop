@@ -71,6 +71,124 @@ body {
     display: none;
 }
 
+.ee-Page--plans {
+    margin-bottom: 0;
+}
+
+.ee-Page--plans .ee-plans-embed {
+    margin: 1rem -24px -32px;
+    width: calc(100% + 48px);
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.ee-plans-embed {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.ee-plans-embed__stage {
+    position: relative;
+    min-height: 360px;
+}
+
+.ee-plans-embed__loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 48px 24px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    text-align: center;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.ee-plans-embed__mount {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.ee-plans-embed.is-ready .ee-plans-embed__loading {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.ee-plans-embed.is-ready .ee-plans-embed__mount {
+    opacity: 1;
+    visibility: visible;
+}
+
+.ee-plans-embed__spinner {
+    display: block;
+    width: 36px;
+    height: 36px;
+    border: 3px solid #cbd5e1;
+    border-top-color: #de586d;
+    border-radius: 50%;
+    animation: ee-plans-embed-spin 0.8s linear infinite;
+}
+
+.ee-plans-embed__loading-text {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.ee-plans-embed.is-error .ee-plans-embed__loading,
+.ee-plans-embed.is-error .ee-plans-embed__mount {
+    display: none;
+}
+
+.ee-plans-embed.is-error::after {
+    content: attr(data-error-message);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    padding: 48px 24px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.ee-plans-embed [data-embed360-plans] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+@keyframes ee-plans-embed-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ee-plans-embed__spinner {
+        animation: none;
+        border-top-color: #de586d;
+        opacity: 0.85;
+    }
+
+    .ee-plans-embed__loading,
+    .ee-plans-embed__mount {
+        transition: none;
+    }
+}
+
 .ee-menuItem-description {
     margin-top: 2px;
     font-size: 0.75rem;
@@ -531,6 +649,11 @@ input[type='submit'] {
 .ee-whats-new-card__badge--pro {
     background: #1e3a5f;
     color: #93c5fd;
+}
+
+.ee-whats-new-card__badge--starter {
+    background: #14532d;
+    color: #bbf7d0;
 }
 
 .ee-whats-new-card__title {

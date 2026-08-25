@@ -32,6 +32,10 @@ $logo_url = plugin_dir_url(__DIR__) . 'imgs/logo.png';
                     <div class="ee-menuItem-title"><?php esc_html_e("What's New", 'embed-integrate-etsy-shop'); ?></div>
                     <div class="ee-menuItem-description"><?php esc_html_e('Product updates', 'embed-integrate-etsy-shop'); ?></div>
                 </a>
+                <a href="#plans" class="ee-menuItem" data-ee-tab="plans">
+                    <div class="ee-menuItem-title"><?php esc_html_e('Plans', 'embed-integrate-etsy-shop'); ?></div>
+                    <div class="ee-menuItem-description"><?php esc_html_e('Pricing & features', 'embed-integrate-etsy-shop'); ?></div>
+                </a>
             </nav>
         </header>
 
@@ -125,6 +129,7 @@ $logo_url = plugin_dir_url(__DIR__) . 'imgs/logo.png';
                     </div>
 
                     <?php require plugin_dir_path(__FILE__) . 'embed-integrate-etsy-shop-whats-new-display.php'; ?>
+                    <?php require plugin_dir_path(__FILE__) . 'embed-integrate-etsy-shop-plans-display.php'; ?>
                 </div>
             </form>
         </section>

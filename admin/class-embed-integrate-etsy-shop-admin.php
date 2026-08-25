@@ -116,7 +116,17 @@ class Embed_Integrate_Etsy_Shop_Admin
             return;
         }
 
+        add_action('admin_head', [$this, 'print_plans_embed_resource_hints'], 1);
+
         wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/embed-integrate-etsy-shop-admin.js', ['jquery'], $this->version, false);
+        wp_enqueue_script(
+            $this->plugin_name . '-plans',
+            'https://app.embed360.co/embed/plans.js',
+            [],
+            null,
+            true
+        );
+        wp_script_add_data($this->plugin_name . '-plans', 'defer', true);
         wp_localize_script(
             $this->plugin_name,
             'ee_embed_admin',
@@ -124,8 +134,24 @@ class Embed_Integrate_Etsy_Shop_Admin
                 'ajaxurl'                   => admin_url('admin-ajax.php'),
                 'listingsGenieDismissNonce' => wp_create_nonce('ee_dismiss_listings_genie'),
                 'whatsNewDismissNonce'      => wp_create_nonce('ee_dismiss_whats_new_modal'),
+                'plansErrorMessage'         => __('Unable to load plans right now. Please refresh or try again.', 'embed-integrate-etsy-shop'),
+                'plansScriptUrl'            => 'https://app.embed360.co/embed/plans.js',
+                'plansDataUrl'              => 'https://app.embed360.co/plans/embed/data',
             ]
         );
+    }
+
+    /**
+     * Warm connections to Embed360 before the plans embed script runs.
+     *
+     * @since 1.1.3
+     */
+    public function print_plans_embed_resource_hints()
+    {
+        echo '<link rel="dns-prefetch" href="//app.embed360.co">' . "\n";
+        echo '<link rel="preconnect" href="https://app.embed360.co" crossorigin>' . "\n";
+        echo '<link rel="preload" href="https://app.embed360.co/embed/plans.js" as="script">' . "\n";
+        echo '<link rel="prefetch" href="https://app.embed360.co/plans/embed/data" crossorigin>' . "\n";
     }
 
     /**
