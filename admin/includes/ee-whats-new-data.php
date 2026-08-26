@@ -2,7 +2,7 @@
 
 /**
  * Shared copy for dashboard “What’s new” modal and What’s New admin tab.
- * Bump EE_DASHBOARD_WHATS_NEW_RELEASE_ID when modal content changes so users see it again once.
+ * Bump EE_DASHBOARD_WHATS_NEW_RELEASE_ID when modal or admin banner content changes so users see them again once.
  *
  * Feature cards are grouped by category (Etsy Embed vs Listings Genie).
  * Add shipped items to ee_get_whats_new_shipped(); upcoming items to ee_get_whats_coming().
@@ -14,7 +14,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-/** Bump when modal highlights change — returning users see the modal again once. */
+/** Bump when modal or wp-admin banner highlights change — returning users see them again once. */
 if (! defined('EE_DASHBOARD_WHATS_NEW_RELEASE_ID')) {
     define('EE_DASHBOARD_WHATS_NEW_RELEASE_ID', '2026.08.dashboard-whats-new-v9');
 }
@@ -348,5 +348,33 @@ function ee_should_show_whats_new_modal()
     }
 
     return ! get_user_meta(get_current_user_id(), ee_whats_new_modal_dismiss_meta_key(), true);
+}
+endif;
+
+/**
+ * User meta key for wp-admin banner notice dismissal for the current release.
+ *
+ * @return string
+ */
+if (! function_exists('ee_admin_banner_notice_dismiss_meta_key')) :
+function ee_admin_banner_notice_dismiss_meta_key()
+{
+    return 'ee_dismiss_admin_banner_' . EE_DASHBOARD_WHATS_NEW_RELEASE_ID;
+}
+endif;
+
+/**
+ * Whether the current user should see the wp-admin promo banner notice.
+ *
+ * @return bool
+ */
+if (! function_exists('ee_should_show_admin_banner_notice')) :
+function ee_should_show_admin_banner_notice()
+{
+    if (! current_user_can('manage_options')) {
+        return false;
+    }
+
+    return ! get_user_meta(get_current_user_id(), ee_admin_banner_notice_dismiss_meta_key(), true);
 }
 endif;

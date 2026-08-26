@@ -3,7 +3,7 @@ Contributors: etsy360
 Tags: etsy, embed, ecommerce, shop, listings
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,9 @@ No. Purchases are completed on Etsy. The plugin is designed to showcase your pro
 Visit [Embed360 Help Center](https://embed360.helpscoutdocs.com/) or the installation article for [WordPress](https://embed360.helpscoutdocs.com/article/51-wordpress).
 
 == Changelog ==
+
+= 1.2.1 =
+* Versioned wp-admin banner dismissals by release so users who closed a prior notice see major updates again.
 
 = 1.2.0 =
 * Added a Plans tab with the live Embed360 pricing embed.

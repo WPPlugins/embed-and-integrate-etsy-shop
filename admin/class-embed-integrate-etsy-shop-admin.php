@@ -185,7 +185,11 @@ class Embed_Integrate_Etsy_Shop_Admin
             return false;
         }
 
-        if (get_user_meta(get_current_user_id(), 'ee_dismiss_listings_genie_notice', true)) {
+        if (! $this->load_whats_new_data()) {
+            return false;
+        }
+
+        if (! function_exists('ee_should_show_admin_banner_notice') || ! ee_should_show_admin_banner_notice()) {
             return false;
         }
 
@@ -256,7 +260,11 @@ class Embed_Integrate_Etsy_Shop_Admin
             wp_send_json_error(null, 403);
         }
 
-        update_user_meta(get_current_user_id(), 'ee_dismiss_listings_genie_notice', '1');
+        if (! $this->load_whats_new_data() || ! function_exists('ee_admin_banner_notice_dismiss_meta_key')) {
+            wp_send_json_error(null, 500);
+        }
+
+        update_user_meta(get_current_user_id(), ee_admin_banner_notice_dismiss_meta_key(), '1');
         wp_send_json_success();
     }
 

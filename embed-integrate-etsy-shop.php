@@ -10,7 +10,7 @@
  * Plugin Name:       Embed and Integrate Etsy Shop
  * Plugin URI:        https://embed360.co
  * Description:       Embed your Etsy shop on WordPress with listings, product pages, Starter carousels & reviews, Pro listing videos, and Listings Genie via Embed360.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Author:            Embed360
  * Author URI:        https://embed360.co
  * License:           GPL-2.0+
@@ -29,7 +29,7 @@ if (! defined('WPINC')) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('EMBED_INTEGRATE_ETSY_SHOP_VERSION', '1.2.0');
+define('EMBED_INTEGRATE_ETSY_SHOP_VERSION', '1.2.1');
 
 /**
  * The code that runs during plugin activation.
