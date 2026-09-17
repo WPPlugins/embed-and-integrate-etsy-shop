@@ -31,6 +31,12 @@ if (! defined('ABSPATH')) {
             <div class="ee-plans-embed__mount" aria-hidden="true">
                 <div data-embed360-plans></div>
             </div>
+            <div class="ee-plans-embed__error" hidden>
+                <p class="ee-plans-embed__error-text"></p>
+                <button type="button" id="ee-plans-embed-retry" class="ee-button ee-button--icon ee-button--small">
+                    <?php esc_html_e('Try again', 'embed-integrate-etsy-shop'); ?>
+                </button>
+            </div>
         </div>
     </div>
 </div>

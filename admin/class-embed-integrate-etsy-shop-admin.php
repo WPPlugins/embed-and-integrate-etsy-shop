@@ -47,6 +47,8 @@ class Embed_Integrate_Etsy_Shop_Admin
     {
         $this->plugin_name = $plugin_name;
         $this->version     = $version;
+
+        add_action('admin_head', [$this, 'print_banner_resource_hints'], 1);
     }
 
     /**
@@ -96,9 +98,7 @@ class Embed_Integrate_Etsy_Shop_Admin
             return;
         }
 
-        $banner_handle = $this->plugin_name . '-banner';
-        wp_enqueue_style($banner_handle, plugin_dir_url(__FILE__) . 'css/embed-integrate-etsy-shop-admin-banner.css', [], $this->version, 'all');
-        wp_enqueue_style($this->plugin_name, plugin_dir_url(__FILE__) . 'css/embed-integrate-etsy-shop-admin.css', [$banner_handle], $this->version, 'all');
+        wp_enqueue_style($this->plugin_name, plugin_dir_url(__FILE__) . 'css/embed-integrate-etsy-shop-admin.css', [], $this->version, 'all');
     }
 
     /**
@@ -121,12 +121,21 @@ class Embed_Integrate_Etsy_Shop_Admin
         wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/embed-integrate-etsy-shop-admin.js', ['jquery'], $this->version, false);
         wp_enqueue_script(
             $this->plugin_name . '-plans',
-            'https://app.embed360.co/embed/plans.js',
+            ee_embed360_app_url('embed/plans.js'),
             [],
             null,
             true
         );
         wp_script_add_data($this->plugin_name . '-plans', 'defer', true);
+        $this->load_whats_new_data();
+        $setup_wizard_url = ee_embed360_app_url('embed/etsy/setup');
+        if (function_exists('ee_whats_new_route_url')) {
+            $mapped_setup_url = ee_whats_new_route_url('embed.etsy.setup');
+            if ($mapped_setup_url) {
+                $setup_wizard_url = $mapped_setup_url;
+            }
+        }
+        $shop_state = Embed_Integrate_Etsy_Shop_Pages::get_admin_state();
         wp_localize_script(
             $this->plugin_name,
             'ee_embed_admin',
@@ -134,9 +143,20 @@ class Embed_Integrate_Etsy_Shop_Admin
                 'ajaxurl'                   => admin_url('admin-ajax.php'),
                 'listingsGenieDismissNonce' => wp_create_nonce('ee_dismiss_listings_genie'),
                 'whatsNewDismissNonce'      => wp_create_nonce('ee_dismiss_whats_new_modal'),
+                'createShopNonce'           => wp_create_nonce('ee_create_shop_page'),
+                'setupWizardUrl'            => $setup_wizard_url,
+                'shopPage'                  => [
+                    'exists'  => ! empty($shop_state['exists']),
+                    'viewUrl' => $shop_state['view_url'],
+                    'editUrl' => $shop_state['edit_url'],
+                ],
+                'createShopError'           => __('Could not create the shop page. Please try again.', 'embed-integrate-etsy-shop'),
+                'shopPageCreated'           => __('Your shop page is ready.', 'embed-integrate-etsy-shop'),
+                'shopPageMenuAdded'         => __('Added to your menu.', 'embed-integrate-etsy-shop'),
+                'shopPageNavHint'           => __('Add this page to your site menu in Appearance → Editor → Navigation (or Appearance → Menus).', 'embed-integrate-etsy-shop'),
                 'plansErrorMessage'         => __('Unable to load plans right now. Please refresh or try again.', 'embed-integrate-etsy-shop'),
-                'plansScriptUrl'            => 'https://app.embed360.co/embed/plans.js',
-                'plansDataUrl'              => 'https://app.embed360.co/plans/embed/data',
+                'plansScriptUrl'            => ee_embed360_app_url('embed/plans.js'),
+                'plansDataUrl'              => ee_embed360_app_url('plans/embed'),
             ]
         );
     }
@@ -148,10 +168,15 @@ class Embed_Integrate_Etsy_Shop_Admin
      */
     public function print_plans_embed_resource_hints()
     {
-        echo '<link rel="dns-prefetch" href="//app.embed360.co">' . "\n";
-        echo '<link rel="preconnect" href="https://app.embed360.co" crossorigin>' . "\n";
-        echo '<link rel="preload" href="https://app.embed360.co/embed/plans.js" as="script">' . "\n";
-        echo '<link rel="prefetch" href="https://app.embed360.co/plans/embed/data" crossorigin>' . "\n";
+        $origin     = ee_embed360_app_origin();
+        $host       = ee_embed360_app_host();
+        $plans_js   = ee_embed360_app_url('embed/plans.js');
+        $plans_data = ee_embed360_app_url('plans/embed');
+
+        echo '<link rel="dns-prefetch" href="//' . esc_attr($host) . '">' . "\n";
+        echo '<link rel="preconnect" href="' . esc_url($origin) . '" crossorigin>' . "\n";
+        echo '<link rel="preload" href="' . esc_url($plans_js) . '" as="script">' . "\n";
+        echo '<link rel="prefetch" href="' . esc_url($plans_data) . '" crossorigin>' . "\n";
     }
 
     /**
@@ -169,8 +194,10 @@ class Embed_Integrate_Etsy_Shop_Admin
             return;
         }
 
-        echo '<div class="notice ee-listings-genie-admin-notice-wrap is-dismissible" role="region" aria-label="' . esc_attr__("Etsy Embed — What's New", 'embed-integrate-etsy-shop') . '">';
+        echo '<div class="notice ee-listings-genie-admin-notice-wrap" role="region" aria-label="' . esc_attr__("Etsy Embed — What's New", 'embed-integrate-etsy-shop') . '">';
+        $ee_lg_show_dismiss = true;
         require $this->admin_path() . 'partials/embed-integrate-etsy-shop-listings-genie-banner.php';
+        unset($ee_lg_show_dismiss);
         echo '</div>';
     }
 
@@ -213,13 +240,77 @@ class Embed_Integrate_Etsy_Shop_Admin
      */
     private function enqueue_listings_genie_notice_styles()
     {
+        $this->enqueue_banner_stylesheet();
+    }
+
+    /**
+     * Stylesheet handle for the shared promo banner.
+     *
+     * @return string
+     */
+    private function get_banner_stylesheet_handle()
+    {
+        return $this->plugin_name . '-banner';
+    }
+
+    /**
+     * Enqueue banner CSS plus inline layout rules to prevent admin FOUC / layout shift.
+     *
+     * @since 1.2.2
+     */
+    private function enqueue_banner_stylesheet()
+    {
+        $handle = $this->get_banner_stylesheet_handle();
+
         wp_enqueue_style(
-            $this->plugin_name . '-banner',
+            $handle,
             plugin_dir_url(__FILE__) . 'css/embed-integrate-etsy-shop-admin-banner.css',
             [],
             $this->version,
             'all'
         );
+        wp_add_inline_style($handle, $this->get_banner_critical_css());
+    }
+
+    /**
+     * Minimal banner layout rules printed with the stylesheet for first paint.
+     *
+     * @return string
+     */
+    private function get_banner_critical_css()
+    {
+        return '.ee-listings-genie-admin-notice-wrap.notice{margin:0;padding:0;border:0;background:transparent}'
+            . '.ee-lg-banner{min-height:132px;display:flex;align-items:center;gap:20px;padding:20px 24px;position:relative;box-sizing:border-box;background:#0f172a;border-radius:12px;flex-wrap:wrap;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
+            . '.ee-lg-banner__brand{flex-shrink:0;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-width:148px;min-height:72px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);box-sizing:border-box}'
+            . '.ee-lg-banner__brand-mark{display:flex;align-items:center}.ee-lg-banner__brand-label{align-self:flex-end;margin-top:4px;font-size:10px;font-weight:600;line-height:1.2;color:#f8fafc;text-align:right}'
+            . '.ee-lg-banner__logo{display:block;height:36px;width:132px;max-width:132px;object-fit:contain}'
+            . '.ee-lg-banner__body{flex:1 1 260px;min-width:0}'
+            . '.ee-lg-banner__highlights{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}';
+    }
+
+    /**
+     * Preload the banner logo so the brand block does not resize after first paint.
+     *
+     * @since 1.2.2
+     */
+    public function print_banner_resource_hints()
+    {
+        if (! $this->should_print_banner_resource_hints()) {
+            return;
+        }
+
+        $logo_url = plugin_dir_url(__FILE__) . 'imgs/logo-white.png';
+        echo '<link rel="preload" href="' . esc_url($logo_url) . '" as="image">' . "\n";
+    }
+
+    /**
+     * Whether the welcome banner or wp-admin notice banner is shown on this request.
+     *
+     * @return bool
+     */
+    private function should_print_banner_resource_hints()
+    {
+        return $this->should_enqueue_listings_genie_notice_assets();
     }
 
     /**
@@ -329,5 +420,39 @@ class Embed_Integrate_Etsy_Shop_Admin
     {
         $token = sanitize_text_field($_REQUEST['token']);
         update_option('user_token', $token);
+    }
+
+    /**
+     * Publish a Shop page with [embed360_shop] and optionally add it to a classic menu.
+     *
+     * @since 1.3.0
+     */
+    public function create_shop_page_callback()
+    {
+        check_ajax_referer('ee_create_shop_page', 'nonce');
+
+        if (! current_user_can('manage_options') || ! current_user_can('edit_pages')) {
+            wp_send_json_error(
+                [
+                    'message' => __('You do not have permission to create pages.', 'embed-integrate-etsy-shop'),
+                ],
+                403
+            );
+        }
+
+        $add_to_menu = isset($_POST['add_to_menu']) && (string) wp_unslash($_POST['add_to_menu']) === '1';
+        $menu_id     = isset($_POST['menu_id']) ? absint(wp_unslash($_POST['menu_id'])) : 0;
+
+        $result = Embed_Integrate_Etsy_Shop_Pages::create_shop_page($add_to_menu, $menu_id);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(
+                [
+                    'message' => $result->get_error_message(),
+                ]
+            );
+        }
+
+        wp_send_json_success($result);
     }
 }

@@ -2,6 +2,7 @@
 	'use strict';
 
 	var VALID_TABS = { welcome: true, 'whats-new': true, plans: true };
+	var plansReadyPollTimer = null;
 
 	function dismissWhatsNewModal() {
 		if (typeof ee_embed_admin === 'undefined' || !ee_embed_admin.whatsNewDismissNonce) {
@@ -38,7 +39,7 @@
 
 		if (tabId === 'plans') {
 			prefetchPlansEmbedData();
-			updatePlansEmbedState();
+			startPlansReadyPoll(true);
 			trimPlansEmbedPadding();
 		}
 
@@ -124,6 +125,11 @@
 		});
 	}
 
+	function isPlansPanelVisible() {
+		var panel = document.querySelector('[data-ee-tab-panel="plans"]');
+		return !!(panel && !panel.hidden);
+	}
+
 	function isPlansEmbedError(container) {
 		var shadowRoot = container.shadowRoot;
 		var mountNode;
@@ -136,7 +142,7 @@
 		return !!(mountNode && mountNode.textContent.indexOf('Unable to load plans') !== -1);
 	}
 
-	function isPlansEmbedDomReady(container) {
+	function isPlansEmbedMounted(container) {
 		var shadowRoot = container.shadowRoot;
 		var root;
 
@@ -149,11 +155,22 @@
 			return false;
 		}
 
-		if (root.offsetHeight < 200) {
+		return !!root.querySelector('table, button, a[href]');
+	}
+
+	function isPlansEmbedDomReady(container) {
+		var root;
+
+		if (!isPlansEmbedMounted(container)) {
 			return false;
 		}
 
-		return !!root.querySelector('table, button, a[href]');
+		if (!isPlansPanelVisible()) {
+			return false;
+		}
+
+		root = container.shadowRoot.querySelector('.embed360-plans-root');
+		return !!(root && root.offsetHeight >= 200);
 	}
 
 	function waitForShadowStylesheets(shadowRoot) {
@@ -217,6 +234,7 @@
 		$wrap.addClass('is-ready').removeClass('is-loading is-error');
 		$wrap.find('.ee-plans-embed__loading').attr('aria-busy', 'false');
 		$wrap.find('.ee-plans-embed__mount').attr('aria-hidden', 'false');
+		$wrap.find('.ee-plans-embed__error').prop('hidden', true);
 		trimPlansEmbedPadding();
 		return true;
 	}
@@ -233,6 +251,21 @@
 			.attr('data-error-message', message);
 		$wrap.find('.ee-plans-embed__loading').attr('aria-busy', 'false');
 		$wrap.find('.ee-plans-embed__mount').attr('aria-hidden', 'true');
+		$wrap.find('.ee-plans-embed__error').prop('hidden', false);
+		$wrap.find('.ee-plans-embed__error-text').text(message);
+	}
+
+	function resetPlansEmbedLoading() {
+		var $wrap = $('#ee-plans-embed');
+
+		if (!$wrap.length) {
+			return;
+		}
+
+		$wrap.addClass('is-loading').removeClass('is-ready is-error');
+		$wrap.find('.ee-plans-embed__loading').attr('aria-busy', 'true');
+		$wrap.find('.ee-plans-embed__mount').attr('aria-hidden', 'true');
+		$wrap.find('.ee-plans-embed__error').prop('hidden', true);
 	}
 
 	function tryRevealPlansEmbed(container) {
@@ -282,6 +315,49 @@
 		return $('#ee-plans-embed').hasClass('is-ready');
 	}
 
+	function startPlansReadyPoll(resetError) {
+		var $wrap = $('#ee-plans-embed');
+		var attempts = 0;
+		var maxAttempts = 120;
+
+		if (!$wrap.length || $wrap.hasClass('is-ready')) {
+			return;
+		}
+
+		if (resetError && $wrap.hasClass('is-error')) {
+			if (plansReadyPollTimer) {
+				window.clearInterval(plansReadyPollTimer);
+				plansReadyPollTimer = null;
+			}
+			resetPlansEmbedLoading();
+		}
+
+		if (updatePlansEmbedState()) {
+			return;
+		}
+
+		if (plansReadyPollTimer) {
+			return;
+		}
+
+		plansReadyPollTimer = window.setInterval(function () {
+			if (!isPlansPanelVisible()) {
+				return;
+			}
+
+			attempts += 1;
+
+			if (updatePlansEmbedState() || attempts >= maxAttempts) {
+				window.clearInterval(plansReadyPollTimer);
+				plansReadyPollTimer = null;
+
+				if (!$wrap.hasClass('is-ready')) {
+					markPlansEmbedError();
+				}
+			}
+		}, 500);
+	}
+
 	function watchPlansEmbedMount() {
 		var $wrap = $('#ee-plans-embed');
 
@@ -289,30 +365,11 @@
 			return;
 		}
 
-		$wrap.addClass('is-loading').removeClass('is-ready is-error');
-		$wrap.find('.ee-plans-embed__mount').attr('aria-hidden', 'true');
+		resetPlansEmbedLoading();
 
 		if (typeof ee_embed_admin !== 'undefined' && ee_embed_admin.plansErrorMessage) {
 			$wrap.attr('data-error-message', ee_embed_admin.plansErrorMessage);
 		}
-
-		if (updatePlansEmbedState()) {
-			return;
-		}
-
-		var attempts = 0;
-		var maxAttempts = 120;
-		var pollTimer = window.setInterval(function () {
-			attempts += 1;
-
-			if (updatePlansEmbedState() || attempts >= maxAttempts) {
-				window.clearInterval(pollTimer);
-
-				if (!$wrap.hasClass('is-ready')) {
-					markPlansEmbedError();
-				}
-			}
-		}, 500);
 
 		document.querySelectorAll('[data-embed360-plans]').forEach(function (container) {
 			if (container.__eePlansEmbedObserved) {
@@ -363,6 +420,10 @@
 				}
 			}, 200);
 		});
+
+		if (isPlansPanelVisible()) {
+			startPlansReadyPoll(false);
+		}
 	}
 
 	$(document).on('click', '.ee-Header-nav .ee-menuItem[data-ee-tab]', function (e) {
@@ -370,7 +431,10 @@
 		setActiveTab(readTabId($(this)));
 	});
 
-	$(document).on('mouseenter focus', '.ee-Header-nav .ee-menuItem[data-ee-tab="plans"]', prefetchPlansEmbedData);
+	$(document).on('click', '#ee-plans-embed-retry', function (e) {
+		e.preventDefault();
+		startPlansReadyPoll(true);
+	});
 
 	$(document).on('click', '[data-ee-modal-close], [data-ee-modal-dismiss]', function () {
 		closeWhatsNewModal(true);
@@ -403,6 +467,88 @@
 		$.post(ajaxurl, data)
 			.done(function () {
 				$('.ee-field-description-helper').html('Token was saved successfully.');
+				if ($.trim(input_token) !== '') {
+					revealShopSetupAfterToken();
+				}
+			});
+	});
+
+	function revealShopSetupAfterToken() {
+		$('#ee-create-shop-page').prop('hidden', false);
+		$('#ee-setup-wizard-before-token').prop('hidden', true);
+		$('#ee-setup-wizard-after-token').prop('hidden', false);
+	}
+
+	function showShopPageResult(payload) {
+		var viewUrl = payload.view_url || '';
+		var editUrl = payload.edit_url || '';
+		var createdMessage = (typeof ee_embed_admin !== 'undefined' && ee_embed_admin.shopPageCreated)
+			? ee_embed_admin.shopPageCreated
+			: 'Your shop page is ready.';
+		var menuAddedMessage = (typeof ee_embed_admin !== 'undefined' && ee_embed_admin.shopPageMenuAdded)
+			? ee_embed_admin.shopPageMenuAdded
+			: 'Added to your menu.';
+		var navHint = (typeof ee_embed_admin !== 'undefined' && ee_embed_admin.shopPageNavHint)
+			? ee_embed_admin.shopPageNavHint
+			: 'Add this page to your site menu in Appearance → Editor → Navigation (or Appearance → Menus).';
+
+		$('#ee-create-shop-page-form').prop('hidden', true);
+		$('#ee-create-shop-page-result').prop('hidden', false);
+		$('#ee-shop-page-ready').text(createdMessage);
+		$('#ee-shop-page-view').attr('href', viewUrl);
+		$('#ee-shop-page-edit').attr('href', editUrl);
+
+		if (payload.menu_added) {
+			$('#ee-shop-page-menu-note').text(menuAddedMessage).prop('hidden', false);
+		} else {
+			$('#ee-shop-page-menu-note').prop('hidden', true).text('');
+		}
+
+		if (!payload.has_classic_menus) {
+			$('#ee-shop-page-nav-hint').text(navHint).prop('hidden', false);
+		} else {
+			$('#ee-shop-page-nav-hint').prop('hidden', true);
+		}
+	}
+
+	$(document).on('click', '#ee-create-shop-page-button', function (e) {
+		e.preventDefault();
+
+		if (typeof ee_embed_admin === 'undefined' || !ee_embed_admin.createShopNonce) {
+			return;
+		}
+
+		var $button = $(this);
+		var $status = $('#ee-create-shop-page-status');
+		var errorMessage = ee_embed_admin.createShopError || 'Could not create the shop page. Please try again.';
+
+		$button.prop('disabled', true);
+		$status.removeClass('is-error').text('');
+
+		$.post(ee_embed_admin.ajaxurl || ajaxurl, {
+			action: 'ee_create_shop_page',
+			nonce: ee_embed_admin.createShopNonce,
+			add_to_menu: $('#ee-add-to-menu').is(':checked') ? '1' : '0',
+			menu_id: $('#ee-shop-menu-id').val() || '0'
+		})
+			.done(function (response) {
+				if (!response || !response.success || !response.data) {
+					$status.addClass('is-error').text(
+						(response && response.data && response.data.message) ? response.data.message : errorMessage
+					);
+					$button.prop('disabled', false);
+					return;
+				}
+
+				showShopPageResult(response.data);
+			})
+			.fail(function (xhr) {
+				var message = errorMessage;
+				if (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
+					message = xhr.responseJSON.data.message;
+				}
+				$status.addClass('is-error').text(message);
+				$button.prop('disabled', false);
 			});
 	});
 

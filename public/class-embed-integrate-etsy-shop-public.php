@@ -93,14 +93,37 @@ class Embed_Integrate_Etsy_Shop_Public
         wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/embed-integrate-etsy-shop-public.js', ['jquery'], $this->version, false);
     }
 
+    /**
+     * Register public shortcodes.
+     *
+     * @since 1.3.0
+     */
+    public function register_shortcodes()
+    {
+        add_shortcode(Embed_Integrate_Etsy_Shop_Pages::shortcode_tag(), [$this, 'render_shop_shortcode']);
+    }
+
+    /**
+     * Output the listings mount. Embed360.js still loads globally when a token is saved.
+     *
+     * @since 1.3.0
+     *
+     * @return string
+     */
+    public function render_shop_shortcode()
+    {
+        return Embed_Integrate_Etsy_Shop_Pages::listings_mount_html();
+    }
+
     public function add_supporting_js_src()
     {
         $token = get_option('user_token');
 
         wp_print_script_tag(
             [
-                'data-token' => sanitize_text_field($token),
-                'src'        => esc_url('https://app.embed360.co/widgets/js/embed360.js'),
+                'data-token'   => sanitize_text_field($token),
+                'data-app-url' => ee_embed360_app_url(),
+                'src'          => ee_embed360_widget_js_url(),
             ]
         );
     }

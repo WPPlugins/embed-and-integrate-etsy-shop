@@ -1,7 +1,7 @@
-/* Listings Genie promo banner (welcome screen + admin notice) */
+/* Listings Genie promo banner (dismissible admin notice on other wp-admin screens) */
 .ee-listings-genie-admin-notice-wrap.notice {
-    margin: 10px 20px 2px 2px;
-    padding: 12px 46px 12px 12px;
+    margin: 0;
+    padding: 0;
     border: 0;
     border-left: 0;
     box-shadow: none;
@@ -16,10 +16,6 @@
 .ee-listings-genie-admin-notice-wrap .ee-lg-banner__btn {
     text-decoration: none;
     box-shadow: none;
-}
-
-.ee-listings-genie-admin-notice-wrap .notice-dismiss {
-    z-index: 2;
 }
 
 /* WordPress core .notice p/h3 styles override banner colors on non-plugin screens. */
@@ -53,16 +49,14 @@
     color: #93c5fd !important;
 }
 
-.ee-lg-bannerWrap {
-    margin-top: 1.25rem;
-    max-width: 100%;
-}
-
 .ee-lg-banner {
     display: flex;
     align-items: center;
     gap: 20px;
     padding: 20px 24px;
+    position: relative;
+    min-height: 132px;
+    box-sizing: border-box;
     background: #0f172a;
     border-radius: 12px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
@@ -74,12 +68,32 @@
 .ee-lg-banner__brand {
     flex-shrink: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    min-width: 148px;
+    min-height: 72px;
     padding: 10px 14px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.08);
+    box-sizing: border-box;
+}
+
+.ee-lg-banner__brand-mark {
+    display: flex;
+    align-items: center;
+}
+
+.ee-lg-banner__brand-label {
+    align-self: flex-end;
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #f8fafc;
+    text-align: right;
+    letter-spacing: 0.02em;
 }
 
 .ee-lg-banner__logo {
@@ -183,6 +197,45 @@
 
 .ee-lg-banner__cta {
     flex-shrink: 0;
+}
+
+.ee-lg-banner--dismissible {
+    padding-right: 44px;
+}
+
+.ee-lg-banner__dismiss {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.ee-lg-banner__dismiss::before {
+    content: '\f153';
+    font: normal 18px/1 dashicons;
+    speak: never;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.ee-lg-banner__dismiss:hover,
+.ee-lg-banner__dismiss:focus {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.08);
+    outline: none;
 }
 
 .ee-lg-banner__btn {

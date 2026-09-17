@@ -35,12 +35,19 @@ if (! function_exists('ee_whats_new_route_url')) :
 function ee_whats_new_route_url($link_route)
 {
     $routes = [
-        'listings-genie.create'   => 'https://app.embed360.co/listings-genie/create',
-        'listings-genie.optimize' => 'https://app.embed360.co/listings-genie/optimize',
-        'embed.etsy.embed-code'   => 'https://app.embed360.co/embed/etsy/embed-code',
+        'listings-genie.create'   => 'listings-genie/create',
+        'listings-genie.optimize' => 'listings-genie/optimize',
+        'embed.etsy.embed-code'   => 'embed/etsy/embed-code',
+        'embed.etsy.setup'        => 'embed/etsy/setup',
     ];
 
-    return isset($routes[$link_route]) ? $routes[$link_route] : null;
+    if (! isset($routes[$link_route])) {
+        return null;
+    }
+
+    return function_exists('ee_embed360_app_url')
+        ? ee_embed360_app_url($routes[$link_route])
+        : 'https://app.embed360.co/' . $routes[$link_route];
 }
 endif;
 

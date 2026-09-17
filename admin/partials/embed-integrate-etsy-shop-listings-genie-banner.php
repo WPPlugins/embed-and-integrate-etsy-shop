@@ -18,18 +18,27 @@ $ee_lg_logo_url    = plugin_dir_url(dirname(__DIR__) . '/class-embed-integrate-e
 $ee_lg_banner_url  = ee_get_promo_banner_url();
 $ee_lg_badge_class = $ee_banner['badge_class'];
 $ee_highlights     = isset($ee_banner['highlights']) && is_array($ee_banner['highlights']) ? $ee_banner['highlights'] : [];
+$ee_lg_show_dismiss = ! empty($ee_lg_show_dismiss);
 
 ?>
-<div class="ee-lg-banner">
+<div class="ee-lg-banner<?php echo $ee_lg_show_dismiss ? ' ee-lg-banner--dismissible' : ''; ?>">
+    <?php if ($ee_lg_show_dismiss) : ?>
+        <button type="button" class="ee-lg-banner__dismiss" aria-label="<?php echo esc_attr__('Dismiss this notice.', 'embed-integrate-etsy-shop'); ?>">
+            <span class="screen-reader-text"><?php esc_html_e('Dismiss this notice.', 'embed-integrate-etsy-shop'); ?></span>
+        </button>
+    <?php endif; ?>
     <div class="ee-lg-banner__brand">
-        <img
-            src="<?php echo esc_url($ee_lg_logo_url); ?>"
-            alt="<?php echo esc_attr__('Embed360', 'embed-integrate-etsy-shop'); ?>"
-            class="ee-lg-banner__logo"
-            width="140"
-            height="40"
-            loading="lazy"
-            decoding="async">
+        <div class="ee-lg-banner__brand-mark">
+            <img
+                src="<?php echo esc_url($ee_lg_logo_url); ?>"
+                alt="<?php echo esc_attr__('Embed360', 'embed-integrate-etsy-shop'); ?>"
+                class="ee-lg-banner__logo"
+                width="140"
+                height="40"
+                decoding="async"
+                fetchpriority="high">
+        </div>
+        <span class="ee-lg-banner__brand-label"><?php esc_html_e('Etsy Embed', 'embed-integrate-etsy-shop'); ?></span>
     </div>
     <div class="ee-lg-banner__body">
         <div class="ee-lg-banner__badges">

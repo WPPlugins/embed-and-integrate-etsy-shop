@@ -3,7 +3,7 @@ Contributors: etsy360
 Tags: etsy, embed, ecommerce, shop, listings
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ This plugin connects WordPress to your [Embed360](https://embed360.co) account, 
 * **Etsy Embed** — Synced shop listings, rich item pages, Starter embed widgets (featured listings and shop reviews carousels), and Pro **Listing Videos**.
 * **Listings Genie** — Nova-powered **Create** and **Optimize** tools to draft and improve Etsy listings faster (available in your Embed360 dashboard).
 
-Getting started takes minutes: install the plugin, create a free [Embed360](https://app.embed360.co/) account, connect your Etsy shop, and paste your embed token on the **Etsy Embed** settings page. Step-by-step guides and video walkthroughs are included.
+Getting started takes minutes: install the plugin, create a free [Embed360](https://app.embed360.co/) account, connect your Etsy shop, and paste your embed token on the **Etsy Embed** settings page. Then click **Create Shop Page** and finish remaining steps in the [Setup Wizard](https://app.embed360.co/embed/etsy/setup).
 
 **Free plan:** embed up to 10 listings at no cost — ideal for trying Etsy Embed before upgrading for more listings, carousels, and listing videos.
 
@@ -80,7 +80,7 @@ The **Etsy Embed** admin screen includes a **What's New** tab with **What's Comi
 4. Go to **Etsy Embed** in the WordPress admin menu
 5. Create your free [Embed360](https://app.embed360.co/) account and connect your Etsy shop
 6. Copy your user token from the [Embed Code](https://app.embed360.co/embed/etsy/embed-code) page and save it in the plugin settings
-7. Follow the [WordPress installation guide](https://embed360.helpscoutdocs.com/article/51-wordpress) to add listings to your site
+7. Click **Create Shop Page** on the Etsy Embed welcome screen, then finish remaining steps in the [Setup Wizard](https://app.embed360.co/embed/etsy/setup)
 
 == Frequently Asked Questions ==
 
@@ -102,12 +102,19 @@ No. Purchases are completed on Etsy. The plugin is designed to showcase your pro
 
 = Where can I get help? =
 
-Visit [Embed360 Help Center](https://embed360.helpscoutdocs.com/) or the installation article for [WordPress](https://embed360.helpscoutdocs.com/article/51-wordpress).
+Visit [Embed360 Help Center](https://embed360.helpscoutdocs.com/) or continue in the [Setup Wizard](https://app.embed360.co/embed/etsy/setup).
 
 == Changelog ==
 
+= 1.3.0 =
+* Added a one-click Create Shop Page action after saving a user token, with an optional classic-menu item.
+* Replaced Help Scout install instructions on Welcome with the Embed360 Setup Wizard and removed the Listings Genie promo banner from that tab.
+* Stopped the Plans tab from showing an error if pricing finished loading while the tab was hidden.
+
 = 1.2.1 =
 * Versioned wp-admin banner dismissals by release so users who closed a prior notice see major updates again.
+* Moved the admin notice dismiss button inside the banner and removed outer notice margins.
+* Added an Etsy Embed label in the logo block and reserved banner space to prevent layout shift on load.
 
 = 1.2.0 =
 * Added a Plans tab with the live Embed360 pricing embed.

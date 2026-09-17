@@ -14,6 +14,30 @@ if (! defined('ABSPATH')) {
 
 $logo_url = plugin_dir_url(__DIR__) . 'imgs/logo.png';
 
+$has_token = (string) get_option('user_token') !== '';
+$shop_state = class_exists('Embed_Integrate_Etsy_Shop_Pages')
+    ? Embed_Integrate_Etsy_Shop_Pages::get_admin_state()
+    : [
+        'exists'              => false,
+        'view_url'            => '',
+        'edit_url'            => '',
+        'menus'               => [],
+        'preferred_menu_id'   => 0,
+        'default_add_to_menu' => false,
+        'has_classic_menus'   => false,
+    ];
+$setup_wizard_url = ee_embed360_app_url('embed/etsy/setup');
+if (function_exists('ee_whats_new_route_url')) {
+    $mapped_setup_url = ee_whats_new_route_url('embed.etsy.setup');
+    if ($mapped_setup_url) {
+        $setup_wizard_url = $mapped_setup_url;
+    }
+}
+$shop_page_exists = ! empty($shop_state['exists']);
+$shop_menus = isset($shop_state['menus']) && is_array($shop_state['menus']) ? $shop_state['menus'] : [];
+$has_classic_menus = ! empty($shop_state['has_classic_menus']);
+$preferred_menu_id = isset($shop_state['preferred_menu_id']) ? (int) $shop_state['preferred_menu_id'] : 0;
+
 ?>
 <div class="ee-wrap wrap">
     <div class="ee-body">
@@ -53,9 +77,6 @@ $logo_url = plugin_dir_url(__DIR__) . 'imgs/logo.png';
                                 <div class="ee-fieldsContainer-description">
                                     <?php esc_html_e('Thank you so much for installing and welcome to the installation of Etsy Embed by Embed360!', 'embed-integrate-etsy-shop'); ?>
                                 </div>
-                                <div class="ee-lg-bannerWrap">
-                                    <?php require plugin_dir_path(__FILE__) . 'embed-integrate-etsy-shop-listings-genie-banner.php'; ?>
-                                </div>
                             </div>
 
                             <div class="ee-Page-col">
@@ -69,7 +90,7 @@ $logo_url = plugin_dir_url(__DIR__) . 'imgs/logo.png';
                                 </div>
 
                                 <div class="ee-field ee-field-account">
-                                    <a href="https://app.embed360.co/" target="_blank" rel="noopener noreferrer"
+                                    <a href="<?php echo esc_url(ee_embed360_app_url()); ?>" target="_blank" rel="noopener noreferrer"
                                         class="ee-button ee-button--icon ee-button--small"><?php esc_html_e('Create FREE Account', 'embed-integrate-etsy-shop'); ?></a>
                                 </div>
                             </div>
@@ -86,7 +107,7 @@ $logo_url = plugin_dir_url(__DIR__) . 'imgs/logo.png';
                                             __('Next, copy Your User Token found on the <a target="_blank" rel="noopener noreferrer" href="%s">Embed Code Page</a> and paste in the box below, then click the "save token" button.', 'embed-integrate-etsy-shop'),
                                             ['a' => ['target' => [], 'rel' => [], 'href' => []]]
                                         ),
-                                        esc_url('https://app.embed360.co/embed/etsy/embed-code')
+                                        esc_url(ee_embed360_app_url('embed/etsy/embed-code'))
                                     );
                                     ?>
                                 </div>
@@ -108,22 +129,80 @@ $logo_url = plugin_dir_url(__DIR__) . 'imgs/logo.png';
                                 </div>
                             </div>
 
-                            <div class="ee-optionHeader">
-                                <h3 class="ee-title2"><?php esc_html_e('Installation Instructions', 'embed-integrate-etsy-shop'); ?></h3>
+                            <div id="ee-create-shop-page" <?php echo $has_token ? '' : 'hidden'; ?>>
+                                <div class="ee-optionHeader">
+                                    <h3 class="ee-title2"><?php esc_html_e('Create Shop Page', 'embed-integrate-etsy-shop'); ?></h3>
+                                </div>
+                                <div class="ee-fieldsContainer">
+                                    <div class="ee-fieldsContainer-description">
+                                        <?php esc_html_e('Create a published Shop page with your listings ready to go. You can add it to a menu at the same time.', 'embed-integrate-etsy-shop'); ?>
+                                    </div>
+                                </div>
+                                <div class="ee-fieldsContainer-fieldset">
+                                    <div id="ee-create-shop-page-form" <?php echo $shop_page_exists ? 'hidden' : ''; ?>>
+                                        <?php if ($has_classic_menus) : ?>
+                                            <div class="ee-field ee-shop-page-menu">
+                                                <label class="ee-shop-page-menu-label" for="ee-add-to-menu">
+                                                    <input type="checkbox" id="ee-add-to-menu" name="ee_add_to_menu" value="1" <?php checked(! empty($shop_state['default_add_to_menu'])); ?>>
+                                                    <?php esc_html_e('Add to menu', 'embed-integrate-etsy-shop'); ?>
+                                                </label>
+                                                <?php if (count($shop_menus) > 1) : ?>
+                                                    <label class="ee-shop-page-menu-select-label" for="ee-shop-menu-id">
+                                                        <span class="screen-reader-text"><?php esc_html_e('Menu', 'embed-integrate-etsy-shop'); ?></span>
+                                                        <select id="ee-shop-menu-id" name="ee_shop_menu_id">
+                                                            <?php foreach ($shop_menus as $menu) : ?>
+                                                                <option value="<?php echo esc_attr((string) $menu['id']); ?>" <?php selected($preferred_menu_id, (int) $menu['id']); ?>>
+                                                                    <?php echo esc_html($menu['name']); ?>
+                                                                </option>
+                                                            <?php endforeach; ?>
+                                                        </select>
+                                                    </label>
+                                                <?php elseif (count($shop_menus) === 1) : ?>
+                                                    <input type="hidden" id="ee-shop-menu-id" value="<?php echo esc_attr((string) $shop_menus[0]['id']); ?>">
+                                                <?php endif; ?>
+                                            </div>
+                                        <?php endif; ?>
+                                        <div class="ee-field ee-field-account">
+                                            <button type="button" id="ee-create-shop-page-button" class="ee-button ee-button--icon ee-button--small">
+                                                <?php esc_html_e('Create Shop Page', 'embed-integrate-etsy-shop'); ?>
+                                            </button>
+                                            <p id="ee-create-shop-page-status" class="ee-shop-page-status" role="status" aria-live="polite"></p>
+                                        </div>
+                                    </div>
+                                    <div id="ee-create-shop-page-result" <?php echo $shop_page_exists ? '' : 'hidden'; ?>>
+                                        <p id="ee-shop-page-ready" class="ee-shop-page-status is-success">
+                                            <?php esc_html_e('Your shop page is ready.', 'embed-integrate-etsy-shop'); ?>
+                                        </p>
+                                        <div class="ee-shop-page-actions">
+                                            <a id="ee-shop-page-view" class="ee-button ee-button--icon ee-button--small" href="<?php echo $shop_page_exists ? esc_url($shop_state['view_url']) : '#'; ?>" target="_blank" rel="noopener noreferrer">
+                                                <?php esc_html_e('View Shop', 'embed-integrate-etsy-shop'); ?>
+                                            </a>
+                                            <a id="ee-shop-page-edit" class="ee-button ee-button--icon ee-button--small" href="<?php echo $shop_page_exists ? esc_url($shop_state['edit_url']) : '#'; ?>">
+                                                <?php esc_html_e('Edit Page', 'embed-integrate-etsy-shop'); ?>
+                                            </a>
+                                        </div>
+                                        <p id="ee-shop-page-menu-note" class="ee-shop-page-status is-success" hidden></p>
+                                        <p id="ee-shop-page-nav-hint" class="ee-shop-page-status" <?php echo ($shop_page_exists && ! $has_classic_menus) ? '' : 'hidden'; ?>>
+                                            <?php esc_html_e('Add this page to your site menu in Appearance → Editor → Navigation (or Appearance → Menus).', 'embed-integrate-etsy-shop'); ?>
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
 
+                            <div class="ee-optionHeader">
+                                <h3 class="ee-title2"><?php esc_html_e('Setup Wizard', 'embed-integrate-etsy-shop'); ?></h3>
+                            </div>
                             <div class="ee-fieldsContainer">
-                                <div class="ee-fieldsContainer-description">
-                                    <?php
-                                    printf(
-                                        wp_kses(
-                                            __('Follow the installation instructions located <a href="%s" target="_blank" rel="noopener noreferrer">here &#8599;</a>, which include both video and written guides.', 'embed-integrate-etsy-shop'),
-                                            ['a' => ['href' => [], 'target' => [], 'rel' => []]]
-                                        ),
-                                        esc_url('https://embed360.helpscoutdocs.com/article/51-wordpress')
-                                    );
-                                    ?>
+                                <div id="ee-setup-wizard-before-token" class="ee-fieldsContainer-description" <?php echo $has_token ? 'hidden' : ''; ?>>
+                                    <?php esc_html_e('Need a walkthrough? Open the Setup Wizard to connect your shop, copy your token, and finish install.', 'embed-integrate-etsy-shop'); ?>
                                 </div>
+                                <div id="ee-setup-wizard-after-token" class="ee-fieldsContainer-description" <?php echo $has_token ? '' : 'hidden'; ?>>
+                                    <?php esc_html_e('Finish the rest of setup in the Embed360 Setup Wizard — sync listings, optional embed blocks, settings, and the install video.', 'embed-integrate-etsy-shop'); ?>
+                                </div>
+                            </div>
+                            <div class="ee-field ee-field-account">
+                                <a href="<?php echo esc_url($setup_wizard_url); ?>" target="_blank" rel="noopener noreferrer"
+                                    class="ee-button ee-button--icon ee-button--small"><?php esc_html_e('Open Setup Wizard', 'embed-integrate-etsy-shop'); ?></a>
                             </div>
                         </div>
                     </div>

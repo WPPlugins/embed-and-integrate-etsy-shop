@@ -100,6 +100,8 @@ class Embed_Integrate_Etsy_Shop
          */
         require_once plugin_dir_path(dirname(__FILE__)).'includes/class-embed-integrate-etsy-shop-loader.php';
 
+        require_once plugin_dir_path(dirname(__FILE__)).'includes/ee-embed360-app.php';
+
         /**
          * The class responsible for defining internationalization functionality
          * of the plugin.
@@ -116,6 +118,11 @@ class Embed_Integrate_Etsy_Shop
          * side of the site.
          */
         require_once plugin_dir_path(dirname(__FILE__)).'public/class-embed-integrate-etsy-shop-public.php';
+
+        /**
+         * Shop page creation and [embed360_shop] shortcode helpers.
+         */
+        require_once plugin_dir_path(dirname(__FILE__)).'includes/class-embed-integrate-etsy-shop-pages.php';
 
         $this->loader = new Embed_Integrate_Etsy_Shop_Loader();
     }
@@ -161,6 +168,7 @@ class Embed_Integrate_Etsy_Shop
         // Load Ajax callback functions for checking user token
         $this->loader->add_action('wp_ajax_nopriv_save_user_token', $plugin_admin, 'save_user_token_callback');
         $this->loader->add_action('wp_ajax_save_user_token', $plugin_admin, 'save_user_token_callback');
+        $this->loader->add_action('wp_ajax_ee_create_shop_page', $plugin_admin, 'create_shop_page_callback');
     }
 
     /**
@@ -175,6 +183,7 @@ class Embed_Integrate_Etsy_Shop
 
         $this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_styles');
         $this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_scripts');
+        $this->loader->add_action('init', $plugin_public, 'register_shortcodes');
 
         $this->loader->add_action('wp_print_footer_scripts', $plugin_public, 'add_supporting_js_src');
     }
