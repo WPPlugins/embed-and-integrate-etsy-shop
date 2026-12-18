@@ -2,8 +2,8 @@
 Contributors: etsy360
 Tags: etsy, embed, ecommerce, shop, listings
 Requires at least: 6.0
-Tested up to: 6.9
-Stable tag: 1.3.1
+Tested up to: 7.2
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,9 @@ No. Purchases are completed on Etsy. The plugin is designed to showcase your pro
 Visit [Embed360 Help Center](https://embed360.helpscoutdocs.com/) or continue in the [Setup Wizard](https://app.embed360.co/embed/etsy/setup).
 
 == Changelog ==
+
+= 1.3.2 =
+* Confirmed compatibility with WordPress 7.2 (Tested up to 7.2).
 
 = 1.3.1 =
 * Security: fixed a broken access control vulnerability (CVE-2025-48346) that let unauthenticated visitors overwrite the saved Embed360 token. Saving the token now requires a logged-in administrator and a valid nonce.
