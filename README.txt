@@ -3,7 +3,7 @@ Contributors: etsy360
 Tags: etsy, embed, ecommerce, shop, listings
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,16 @@ No. Purchases are completed on Etsy. The plugin is designed to showcase your pro
 Visit [Embed360 Help Center](https://embed360.helpscoutdocs.com/) or continue in the [Setup Wizard](https://app.embed360.co/embed/etsy/setup).
 
 == Changelog ==
+
+= 1.3.1 =
+* Security: fixed a broken access control vulnerability (CVE-2025-48346) that let unauthenticated visitors overwrite the saved Embed360 token. Saving the token now requires a logged-in administrator and a valid nonce.
+* Updated the admin screens and banner to the new Embed360 branding: logo, colors, typography and buttons.
+* Fixed the admin banner resizing and jumping while the page loads, and added spacing below it.
+* Fixed other plugins' admin notices appearing inside the Etsy Embed content panel.
+* Plans tab now shows an error with a retry button right away if the pricing script cannot be loaded.
+* Save Token now shows a saving state and an error message if the request fails.
+* Fixed the Create FREE Account button to open the Embed360 sign-up page.
+* The Embed360 app address is only changed by the EE_EMBED360_APP_URL setting, never by the WordPress environment type.
 
 = 1.3.0 =
 * Added a one-click Create Shop Page action after saving a user token, with an optional classic-menu item.

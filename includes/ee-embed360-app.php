@@ -3,6 +3,9 @@
 /**
  * Embed360 app origin used for widgets, Plans, and admin deep links.
  *
+ * Production sites use the default. Only an explicit EE_EMBED360_APP_URL constant (or the
+ * ee_embed360_app_url filter) changes the origin; WordPress environment type is ignored.
+ *
  * Override in wp-config.php for local testing:
  *
  *     define('EE_EMBED360_APP_URL', 'https://embed360.test');
@@ -30,8 +33,6 @@ function ee_embed360_app_url($path = '')
 
     if (defined('EE_EMBED360_APP_URL') && is_string(EE_EMBED360_APP_URL) && EE_EMBED360_APP_URL !== '') {
         $base = EE_EMBED360_APP_URL;
-    } elseif (ee_embed360_is_local_environment()) {
-        $base = 'https://embed360.test';
     }
 
     $base = untrailingslashit(trim($base));
@@ -50,20 +51,6 @@ function ee_embed360_app_url($path = '')
     }
 
     return $base . '/' . $path;
-}
-
-/**
- * Whether this WordPress site is a local environment.
- *
- * @return bool
- */
-function ee_embed360_is_local_environment()
-{
-    if (defined('WP_ENVIRONMENT_TYPE') && WP_ENVIRONMENT_TYPE === 'local') {
-        return true;
-    }
-
-    return function_exists('wp_get_environment_type') && wp_get_environment_type() === 'local';
 }
 
 /**

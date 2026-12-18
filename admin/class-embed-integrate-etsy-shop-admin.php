@@ -144,6 +144,9 @@ class Embed_Integrate_Etsy_Shop_Admin
                 'listingsGenieDismissNonce' => wp_create_nonce('ee_dismiss_listings_genie'),
                 'whatsNewDismissNonce'      => wp_create_nonce('ee_dismiss_whats_new_modal'),
                 'createShopNonce'           => wp_create_nonce('ee_create_shop_page'),
+                'saveTokenNonce'            => wp_create_nonce('ee_save_user_token'),
+                'savingLabel'               => __('Saving…', 'embed-integrate-etsy-shop'),
+                'saveTokenError'            => __('Could not save the token. Please try again.', 'embed-integrate-etsy-shop'),
                 'setupWizardUrl'            => $setup_wizard_url,
                 'shopPage'                  => [
                     'exists'  => ! empty($shop_state['exists']),
@@ -194,7 +197,8 @@ class Embed_Integrate_Etsy_Shop_Admin
             return;
         }
 
-        echo '<div class="notice ee-listings-genie-admin-notice-wrap" role="region" aria-label="' . esc_attr__("Etsy Embed — What's New", 'embed-integrate-etsy-shop') . '">';
+        // "inline" stops WordPress's common.js from relocating the notice after load, which made the banner jump.
+        echo '<div class="notice inline ee-listings-genie-admin-notice-wrap" role="region" aria-label="' . esc_attr__("Etsy Embed — What's New", 'embed-integrate-etsy-shop') . '">';
         $ee_lg_show_dismiss = true;
         require $this->admin_path() . 'partials/embed-integrate-etsy-shop-listings-genie-banner.php';
         unset($ee_lg_show_dismiss);
@@ -279,13 +283,14 @@ class Embed_Integrate_Etsy_Shop_Admin
      */
     private function get_banner_critical_css()
     {
-        return '.ee-listings-genie-admin-notice-wrap.notice{margin:0;padding:0;border:0;background:transparent}'
-            . '.ee-lg-banner{min-height:132px;display:flex;align-items:center;gap:20px;padding:20px 24px;position:relative;box-sizing:border-box;background:#0f172a;border-radius:12px;flex-wrap:wrap;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
-            . '.ee-lg-banner__brand{flex-shrink:0;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-width:148px;min-height:72px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);box-sizing:border-box}'
-            . '.ee-lg-banner__brand-mark{display:flex;align-items:center}.ee-lg-banner__brand-label{align-self:flex-end;margin-top:4px;font-size:10px;font-weight:600;line-height:1.2;color:#f8fafc;text-align:right}'
-            . '.ee-lg-banner__logo{display:block;height:36px;width:132px;max-width:132px;object-fit:contain}'
+        return '.ee-listings-genie-admin-notice-wrap.notice{margin:20px 20px 24px 2px;clear:both;padding:0;border:0;background:transparent;box-shadow:none}@media(max-width:782px){.ee-listings-genie-admin-notice-wrap.notice{margin:16px 20px 20px 2px}}'
+            . '.ee-lg-banner{min-height:132px;display:flex;align-items:center;gap:24px;padding:22px 28px;position:relative;box-sizing:border-box;background:linear-gradient(120deg,#fff 0%,#f5f1ff 55%,#fbeaf3 100%);border:1px solid #e8d8ef;border-radius:20px;flex-wrap:wrap;color:#1a1a2e;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
+            . '.ee-lg-banner__brand{flex-shrink:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;min-width:148px;box-sizing:border-box}'
+            . '.ee-lg-banner__brand-mark{display:flex;align-items:center}.ee-lg-banner__brand-label{align-self:flex-start;font-size:11px;font-weight:600;line-height:1.2;color:#4a4a6a;letter-spacing:.04em;text-transform:uppercase}'
+            . '.ee-lg-banner__logo{display:block;height:44px;width:148px;max-width:148px;object-fit:contain}'
             . '.ee-lg-banner__body{flex:1 1 260px;min-width:0}'
-            . '.ee-lg-banner__highlights{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}';
+            . '.ee-lg-banner__highlights{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}'
+            . '@media(max-width:782px){.ee-lg-banner{flex-direction:column;align-items:stretch}.ee-lg-banner__body{flex:0 0 auto}.ee-lg-banner__brand{align-self:center;align-items:center}}';
     }
 
     /**
@@ -299,7 +304,7 @@ class Embed_Integrate_Etsy_Shop_Admin
             return;
         }
 
-        $logo_url = plugin_dir_url(__FILE__) . 'imgs/logo-white.png';
+        $logo_url = plugin_dir_url(__FILE__) . 'imgs/logo.png';
         echo '<link rel="preload" href="' . esc_url($logo_url) . '" as="image">' . "\n";
     }
 
@@ -418,8 +423,15 @@ class Embed_Integrate_Etsy_Shop_Admin
      */
     public function save_user_token_callback()
     {
-        $token = sanitize_text_field($_REQUEST['token']);
+        check_ajax_referer('ee_save_user_token', 'nonce');
+
+        if (! current_user_can('manage_options')) {
+            wp_send_json_error(null, 403);
+        }
+
+        $token = isset($_POST['token']) ? sanitize_text_field(wp_unslash($_POST['token'])) : '';
         update_option('user_token', $token);
+        wp_send_json_success();
     }
 
     /**

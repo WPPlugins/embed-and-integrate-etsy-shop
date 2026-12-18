@@ -3,6 +3,7 @@
 
 	var VALID_TABS = { welcome: true, 'whats-new': true, plans: true };
 	var plansReadyPollTimer = null;
+	var plansScriptFailed = false;
 
 	function dismissWhatsNewModal() {
 		if (typeof ee_embed_admin === 'undefined' || !ee_embed_admin.whatsNewDismissNonce) {
@@ -258,7 +259,8 @@
 	function resetPlansEmbedLoading() {
 		var $wrap = $('#ee-plans-embed');
 
-		if (!$wrap.length) {
+		// Never hide the error once the script is known to have failed to load.
+		if (!$wrap.length || plansScriptFailed) {
 			return;
 		}
 
@@ -315,9 +317,34 @@
 		return $('#ee-plans-embed').hasClass('is-ready');
 	}
 
+	// Fail fast if the Plans script itself can't be loaded (network error, 401/404 from the
+	// app origin, blocked request) instead of waiting out the full polling timeout.
+	document.addEventListener('error', function (event) {
+		var target = event.target;
+
+		if (!target || target.tagName !== 'SCRIPT' || typeof ee_embed_admin === 'undefined' || !ee_embed_admin.plansScriptUrl) {
+			return;
+		}
+
+		if (target.src && target.src.indexOf(ee_embed_admin.plansScriptUrl) === 0) {
+			plansScriptFailed = true;
+			if (plansReadyPollTimer) {
+				window.clearInterval(plansReadyPollTimer);
+				plansReadyPollTimer = null;
+			}
+			markPlansEmbedError();
+		}
+	}, true);
+
 	function startPlansReadyPoll(resetError) {
 		var $wrap = $('#ee-plans-embed');
 		var attempts = 0;
+
+		// The script already failed to load, so polling can never succeed; keep showing the error.
+		if (plansScriptFailed) {
+			markPlansEmbedError();
+			return;
+		}
 		var maxAttempts = 120;
 
 		if (!$wrap.length || $wrap.hasClass('is-ready')) {
@@ -433,6 +460,13 @@
 
 	$(document).on('click', '#ee-plans-embed-retry', function (e) {
 		e.preventDefault();
+
+		// A script that failed to load only recovers with a fresh page load.
+		if (plansScriptFailed) {
+			window.location.reload();
+			return;
+		}
+
 		startPlansReadyPoll(true);
 	});
 
@@ -458,18 +492,38 @@
 	$(document).on('click', '#validate-token-button', function (e) {
 		e.preventDefault();
 
+		var $button = $(this);
+		var $helper = $('.ee-field-description-helper');
 		var input_token = $('#user_token').val();
-		var data = {
-			action: 'save_user_token',
-			token: input_token
-		};
+		var originalLabel = $button.text();
 
-		$.post(ajaxurl, data)
-			.done(function () {
-				$('.ee-field-description-helper').html('Token was saved successfully.');
+		if ($button.data('eeSaving')) {
+			return;
+		}
+
+		$button.data('eeSaving', true).attr('aria-busy', 'true').text(ee_embed_admin.savingLabel || 'Saving\u2026');
+
+		$.post(ee_embed_admin.ajaxurl, {
+			action: 'save_user_token',
+			nonce: ee_embed_admin.saveTokenNonce,
+			token: input_token
+		})
+			.done(function (response) {
+				if (response && response.success === false) {
+					$helper.text(ee_embed_admin.saveTokenError || 'Could not save the token. Please try again.');
+					return;
+				}
+
+				$helper.text('Token was saved successfully.');
 				if ($.trim(input_token) !== '') {
 					revealShopSetupAfterToken();
 				}
+			})
+			.fail(function () {
+				$helper.text(ee_embed_admin.saveTokenError || 'Could not save the token. Please try again.');
+			})
+			.always(function () {
+				$button.data('eeSaving', false).removeAttr('aria-busy').text(originalLabel);
 			});
 	});
 

@@ -166,7 +166,6 @@ class Embed_Integrate_Etsy_Shop
         $this->loader->add_action('wp_head', $plugin_admin, 'ee_ajax');
 
         // Load Ajax callback functions for checking user token
-        $this->loader->add_action('wp_ajax_nopriv_save_user_token', $plugin_admin, 'save_user_token_callback');
         $this->loader->add_action('wp_ajax_save_user_token', $plugin_admin, 'save_user_token_callback');
         $this->loader->add_action('wp_ajax_ee_create_shop_page', $plugin_admin, 'create_shop_page_callback');
     }

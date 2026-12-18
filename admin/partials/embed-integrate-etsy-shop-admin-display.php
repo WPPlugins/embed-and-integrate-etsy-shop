@@ -40,6 +40,8 @@ $preferred_menu_id = isset($shop_state['preferred_menu_id']) ? (int) $shop_state
 
 ?>
 <div class="ee-wrap wrap">
+    <?php // WordPress moves admin notices (ours and other plugins') to just after this marker, i.e. above our layout instead of inside the content panel. ?>
+    <hr class="wp-header-end">
     <div class="ee-body">
 
         <header class="ee-Header">
@@ -90,7 +92,7 @@ $preferred_menu_id = isset($shop_state['preferred_menu_id']) ? (int) $shop_state
                                 </div>
 
                                 <div class="ee-field ee-field-account">
-                                    <a href="<?php echo esc_url(ee_embed360_app_url()); ?>" target="_blank" rel="noopener noreferrer"
+                                    <a href="<?php echo esc_url(ee_embed360_app_url('register')); ?>" target="_blank" rel="noopener noreferrer"
                                         class="ee-button ee-button--icon ee-button--small"><?php esc_html_e('Create FREE Account', 'embed-integrate-etsy-shop'); ?></a>
                                 </div>
                             </div>

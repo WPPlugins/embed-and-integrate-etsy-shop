@@ -14,7 +14,7 @@ if (! function_exists('ee_get_promo_banner_content') || ! function_exists('ee_ge
 }
 
 $ee_banner         = ee_get_promo_banner_content();
-$ee_lg_logo_url    = plugin_dir_url(dirname(__DIR__) . '/class-embed-integrate-etsy-shop-admin.php') . 'imgs/logo-white.png';
+$ee_lg_logo_url    = plugin_dir_url(dirname(__DIR__) . '/class-embed-integrate-etsy-shop-admin.php') . 'imgs/logo.png';
 $ee_lg_banner_url  = ee_get_promo_banner_url();
 $ee_lg_badge_class = $ee_banner['badge_class'];
 $ee_highlights     = isset($ee_banner['highlights']) && is_array($ee_banner['highlights']) ? $ee_banner['highlights'] : [];
